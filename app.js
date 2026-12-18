@@ -147,7 +147,7 @@ function renderReport(data) {
     avg >= 4 ? '#fcd34d' : '#f87171';
 
   // Verdict
-  reportVerdict.innerHTML = data.verdict || '';
+  reportVerdict.textContent = data.verdict || '';
 
   // Score summary mini bars
   scoreSummary.innerHTML = '';
@@ -243,7 +243,7 @@ function buildDimensionCard(dim, meta, num, cls) {
       ${craBadge}
       <div>
         <div class="body-section__label body-section__label--issue">What's wrong</div>
-        <div class="issue-text">${dim.issue || 'No issues found.'}</div>
+        <div class="issue-text">${escapeHtml(dim.issue || 'No issues found.')}</div>
       </div>
       <div>
         <div class="body-section__label body-section__label--fix">Fixed version</div>
@@ -331,88 +331,6 @@ async function runAnalysis(websiteUrl, instagramHandle, brandName) {
   return response.json();
 }
 
-// ── Demo / fallback data (used when no backend is connected) ─────────────────
-
-function buildDemoReport(websiteUrl, instagramHandle, brandName) {
-  const name = brandName || inferBrandName(websiteUrl, instagramHandle);
-  return {
-    brand_name:       name,
-    website_url:      websiteUrl,
-    instagram_handle: instagramHandle,
-    overall_score:    4.2,
-    verdict: `<strong>${name}</strong> shows strong craftsmanship and visual identity, but significant trust gaps will cost you UK conversions. Your pricing is in PKR, your returns policy is non-existent, and your tone reads as overly formal to British eyes. The good news: these are all fixable. Apply the generated copy below and you'll immediately strengthen credibility with UK shoppers.`,
-    dimensions: [
-      {
-        score: 4,
-        label: 'Tone & Communication Style',
-        issue: 'Your About page reads as formal corporate Pakistani business English — phrases like "We are committed to providing superior quality garments to our esteemed clientele" feel stiff and distant to UK buyers. British shoppers expect warmth, directness and personality.',
-        fix: `We make clothes for real life.\n\nStarted in Lahore, built for London — ${name} is a Pakistani fashion brand that believes getting dressed should feel effortless. Every piece is cut from fabrics we'd wear ourselves, with the kind of detail that only shows up when you look twice.\n\nWe ship to the UK in 5–7 days. Free returns within 14 days. No fuss.`,
-        cra_compliant: false,
-      },
-      {
-        score: 2,
-        label: 'Pricing & Currency Clarity',
-        issue: 'All prices are displayed in PKR (Pakistani Rupees) with no GBP equivalent. UK customers will immediately leave — they will not do currency conversion mentally. Showing foreign currency signals that you are not set up for UK sales.',
-        fix: `Display prices in GBP first, e.g. "£42.00 (approx. PKR 14,800)". Use Shopify's multi-currency or a GBP-only store for UK traffic. Add a currency selector in the header. Example product listing:\n\nLinen Co-ord Set — £58.00\nFree UK delivery on orders over £60 · 14-day free returns`,
-      },
-      {
-        score: 3,
-        label: 'Delivery Information',
-        issue: 'Delivery information is buried in the FAQ, mentions only approximate timeframes ("15–25 working days"), and does not name a courier. UK customers expect clear, specific timelines and a trackable service from the homepage.',
-        fix: `UK Delivery\n————————\n✓ Standard: 5–8 working days — £3.99\n✓ Express: 2–3 working days — £7.99\n✓ Free standard delivery on orders over £60\n\nAll orders are dispatched within 24 hours and sent with Royal Mail Tracked. You'll receive a tracking number by email as soon as your order ships.`,
-      },
-      {
-        score: 3,
-        label: 'Social Proof & Reviews',
-        issue: 'Your Instagram has strong imagery but zero customer reviews or testimonials are visible on the website. There is no Trustpilot badge, star ratings on product pages, or UGC. UK shoppers heavily rely on social proof before purchasing from an unfamiliar international brand.',
-        fix: `Add to your homepage and product pages:\n\n★★★★★  "The fabric quality is unreal for the price. I ordered the shalwar suit and it arrived beautifully packaged. Will definitely be ordering again." — Priya M., Manchester\n\n★★★★★  "Finally a Pakistani brand that actually ships to the UK quickly. The embroidery is even more beautiful in person." — Fatima K., Birmingham\n\nAlso: install the Trustpilot or Judge.me app, and add a 'As seen on Instagram' UGC gallery to your homepage.`,
-      },
-      {
-        score: 1,
-        label: 'Returns & Refund Policy',
-        issue: 'Your current returns policy states "No returns on sale items" and requires customers to contact you within 3 days of delivery — this directly violates the UK Consumer Rights Act 2015, which gives online shoppers a statutory 14-day right to return goods, no questions asked. Selling to UK customers without a compliant policy exposes you to legal risk.',
-        cra_compliant: false,
-        fix: `RETURNS & REFUND POLICY\n———————————————\n\nWe want you to love your order. If something isn't right, here's how we handle it:\n\n14-Day Returns\nYou have 14 days from the date you receive your order to return any item for a full refund — no questions asked. This is your right under the UK Consumer Rights Act 2015.\n\nHow to Return\n1. Email us at returns@yourbrand.com with your order number\n2. We'll reply within 24 hours with a prepaid returns label\n3. Post your item back in its original condition\n4. Your refund will be processed within 5–7 business days\n\nExchanges\nWant a different size or colour? We'll process an exchange at no extra charge.\n\nFaulty Items\nIf your item arrives damaged or faulty, please email us with a photo within 48 hours. We'll send a replacement or full refund immediately.\n\nSale Items\nSale items are eligible for exchange or store credit. Full refunds are available if the item is faulty.`,
-      },
-      {
-        score: 3,
-        label: 'Payment Trust Signals',
-        issue: 'No payment method logos are visible on the website. There is no SSL trust badge, no secure checkout messaging, and the checkout page does not show accepted cards. UK consumers are highly attuned to payment security signals.',
-        fix: `Add to your footer and checkout page:\n\n🔒 Secure Checkout — SSL Encrypted\n\n[Visa] [Mastercard] [PayPal] [Apple Pay] [Klarna]\n\nYour payment details are always safe. We use Stripe for all transactions — your card details are never stored on our servers.\n\nAlso: enable Klarna or Clearpay for buy-now-pay-later — this significantly increases average order value with UK shoppers.`,
-      },
-      {
-        score: 4,
-        label: 'After-Sale Support',
-        issue: 'Customer support is listed only as a WhatsApp number with Pakistani country code (+92). UK customers expect a local contact method, guaranteed response times, and professional email support. A +92 number suggests you are not UK-based and raises fulfilment concerns.',
-        fix: `Need help? We've got you.\n\n📧 Email: hello@yourbrand.co.uk\n   We reply within 4 business hours, Monday–Friday 9am–6pm GMT\n\n💬 WhatsApp: Available Monday–Saturday, 10am–8pm GMT\n   [Use a UK virtual number via WhatsApp Business]\n\nFor returns & exchanges: returns@yourbrand.co.uk\nFor wholesale enquiries: trade@yourbrand.co.uk`,
-      },
-      {
-        score: 5,
-        label: 'Value Narrative',
-        issue: 'The website does not explain why Pakistani fashion is a compelling choice for UK buyers — the story of skilled craftsmanship, heritage fabrics and artisan production is completely absent. This is your biggest competitive advantage and you are not using it.',
-        fix: `Why choose ${name}?\n\nEvery piece in our collection is handcrafted in Lahore by artisans with decades of experience in traditional embroidery and fabric cutting. The fabrics — pure lawn, silk chiffon, hand-loomed cotton — are sourced directly from the mills that supply Pakistan's finest designers.\n\nWhen you buy from us, you're not paying for a brand name. You're paying for the craft.\n\nFree UK shipping · 14-day returns · Handmade in Lahore`,
-      },
-      {
-        score: 5,
-        label: 'Overall Brand Image',
-        issue: 'Photography quality is strong on Instagram but the website design looks dated — small fonts, cluttered layout, and no mobile optimisation. The logo is low-resolution. Overall impression: a talented brand that has not yet invested in UK-ready presentation.',
-        fix: `Priority fixes for brand image:\n\n1. Upgrade to a Shopify Dawn or Prestige theme — optimised for fashion, mobile-first\n2. Re-export your logo at 2x resolution (SVG preferred)\n3. Add a homepage hero with a single, powerful full-bleed image and one headline\n4. Use a consistent 3-colour palette across site and Instagram\n5. Add a "As Featured In" bar if you have any press mentions\n6. Remove all Pakistani phone numbers and PKR prices from the UK version\n\nTarget: your site should feel indistinguishable from a British-born fashion brand.`,
-      },
-    ],
-  };
-}
-
-function inferBrandName(url, handle) {
-  if (handle) return handle.replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-  if (url) {
-    try {
-      const host = new URL(url).hostname.replace('www.', '');
-      return host.split('.')[0].replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-    } catch (_) { /* ignore */ }
-  }
-  return 'Your Brand';
-}
-
 // ── Form submission ──────────────────────────────────────────────────────────
 
 form.addEventListener('submit', async (e) => {
@@ -436,16 +354,7 @@ form.addEventListener('submit', async (e) => {
   startLoadingAnimation(instagramHandle);
 
   try {
-    let reportData;
-    try {
-      reportData = await runAnalysis(websiteUrl, instagramHandle, brandName);
-    } catch (apiErr) {
-      // If no backend yet, fall back to demo data (remove this block once API is wired)
-      console.warn('Backend not available, using demo data:', apiErr.message);
-      // Simulate analysis time
-      await new Promise(r => setTimeout(r, 3000));
-      reportData = buildDemoReport(websiteUrl, instagramHandle, brandName);
-    }
+    const reportData = await runAnalysis(websiteUrl, instagramHandle, brandName);
 
     stopLoadingAnimation();
     renderReport(reportData);

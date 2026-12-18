@@ -10,8 +10,8 @@ const Anthropic = require('@anthropic-ai/sdk');
 
 const FETCH_TIMEOUT  = 3000;   // ms per page fetch
 const MAX_TEXT_CHARS = 40000;  // safety cap on total combined text
-const CLAUDE_MODEL   = 'claude-sonnet-4-5';
-const MAX_TOKENS     = 4096;
+const CLAUDE_MODEL   = 'claude-sonnet-5-5';
+const MAX_TOKENS     = 16000;
 
 const USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 ' +
@@ -326,6 +326,7 @@ module.exports = async function handler(req, res) {
     const message = await client.messages.create({
       model:      CLAUDE_MODEL,
       max_tokens: MAX_TOKENS,
+      output_config: { effort: 'low' },
       system:
         'You are a specialist in UK e-commerce consumer psychology and cross-cultural brand trust. ' +
         'You have deep knowledge of what makes British shoppers trust or distrust international fashion brands, ' +
@@ -340,7 +341,8 @@ module.exports = async function handler(req, res) {
       ],
     });
 
-    claudeRaw = message.content[0].text;
+    // Thinking blocks can come before the text block
+    claudeRaw = message.content.filter(b => b.type === 'text').map(b => b.text).join('');
   } catch (err) {
     console.error('Claude API error:', err);
     return res.status(500).json({ error: 'Analysis failed. Please try again in a moment.' });
