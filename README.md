@@ -4,8 +4,6 @@ A web tool for Pakistani fashion brands that want to sell to UK customers. You g
 
 **Site:** https://service-one-green.vercel.app
 
-> **Status (checked 18 December 2026):** the page loads, but live analysis does not work. The API returned a 500 error in testing. The model set in the code, `claude-sonnet-4-5`, was retired on 30 November 2026, which is the likely cause. When the API fails, the page shows a built-in **sample report** under the brand's name. Its scores and findings are not real.
-
 ## How it works
 
 1. The form sends a website URL, plus an optional Instagram handle and brand name, to `/api/analyse`.
@@ -44,7 +42,7 @@ echo "ANTHROPIC_API_KEY=your-key-here" > .env
 npx vercel dev
 ```
 
-Set `CLAUDE_MODEL` in `api/analyse.js` to a current model first. Opening `index.html` directly only shows the sample report.
+The model is set by `CLAUDE_MODEL` in `api/analyse.js`. Opening `index.html` directly will not work, because the page needs the API function. If an analysis fails, the page shows the error.
 
 ## Limitations
 
